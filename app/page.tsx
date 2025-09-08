@@ -5,20 +5,7 @@ import {useState, useRef} from "react"
 import {Box, TextField, Paper, Typography, Container, IconButton, Button} from "@mui/material"
 import {Upload, Send} from '@mui/icons-material'
 import {keys} from "@mui/system";
-
-interface Message {
-    id: number
-    text: string
-    isUser: boolean
-}
-
-interface ChatResponse {
-    sessionId: string;
-}
-
-interface MessageResponse {
-    response: string;
-}
+import {ChatResponse, Message, MessageResponse} from "./api/types/page";
 
 export default function CVUploadPage() {
     const [messages, setMessages] = useState<Message[]>([])

@@ -1,18 +1,6 @@
-import {GoogleGenerativeAI} from "@google/generative-ai";
 import {NextRequest, NextResponse} from "next/server";
 import {SessionStore} from "../../lib/sessionStore";
-
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!);
-
-interface MessageRequest {
-    sessionId?: string;
-    message: string;
-}
-
-interface MessageResponse {
-    response?: string;
-    error?: string;
-}
+import {MessageRequest, MessageResponse} from "../../types/message";
 
 export  async function POST(
     request: NextRequest

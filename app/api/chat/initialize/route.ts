@@ -1,16 +1,9 @@
 import {GoogleGenerativeAI} from "@google/generative-ai";
 import {NextRequest, NextResponse} from "next/server";
 import {SessionStore} from "../../lib/sessionStore";
-
-
-interface InitializeResponse {
-    sessionId?: string;
-    error?: string;
-}
+import {InitializeResponse} from "../../types/initialize";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!)
-
-
 
 export  async function POST(
     request: NextRequest,
@@ -62,7 +55,6 @@ export  async function POST(
             ]
         });
         const sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        console.log("chatType", typeof chat)
         SessionStore.create(sessionId, chat, base64Resume);
 
         return NextResponse.json({ sessionId }, { status: 200 });
