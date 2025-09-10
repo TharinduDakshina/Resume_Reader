@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
-import {SessionStore} from "../../lib/sessionStore";
-import {MessageRequest, MessageResponse} from "../../types/message";
+import {SessionStore} from "../../../lib/sessionStore";
+import {MessageRequest, MessageResponse} from "../../../types/message";
 
 export  async function POST(
     request: NextRequest

@@ -1,7 +1,7 @@
 import {GoogleGenerativeAI} from "@google/generative-ai";
 import {NextRequest, NextResponse} from "next/server";
-import {SessionStore} from "../../lib/sessionStore";
-import {InitializeResponse} from "../../types/initialize";
+import {SessionStore} from "../../../lib/sessionStore";
+import {InitializeResponse} from "../../../types/initialize";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!)
 

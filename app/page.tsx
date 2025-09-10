@@ -3,9 +3,10 @@
 import type React from "react"
 import {useState, useRef} from "react"
 import {Box, TextField, Paper, Typography, Container, IconButton, Button} from "@mui/material"
-import {Upload, Send} from '@mui/icons-material'
-import {keys} from "@mui/system";
-import {ChatResponse, Message, MessageResponse} from "./api/types/page";
+import {Upload, Send, Mail} from '@mui/icons-material'
+import {ChatResponse, Message, MessageResponse} from "./types/pageTypes";
+import {useRouter} from "next/navigation";
+import {EmailSenderProps} from "./types/email";
 
 export default function CVUploadPage() {
     const [messages, setMessages] = useState<Message[]>([])
@@ -16,6 +17,7 @@ export default function CVUploadPage() {
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [sessionId, setSessionId] = useState<string>("");
     const [placeholder, setPlaceholder] = useState<string>("Type your message...");
+    const router = useRouter();
 
     const handleDrag = (e: React.DragEvent) => {
         e.preventDefault()
@@ -73,18 +75,15 @@ export default function CVUploadPage() {
         const newMessage: Message = {
             id: messages.length + 1, text: inputMessage, isUser: true,
         }
-        setMessages(prev=>[...prev, newMessage])
+        setMessages(prev => [...prev, newMessage])
         setInputMessage("")
         setPlaceholder("thinking...")
         try {
             const response = await fetch('/api/chat/message', {
-                method: 'POST',
-                headers: {
+                method: 'POST', headers: {
                     'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    sessionId: sessionId,
-                    message: inputMessage
+                }, body: JSON.stringify({
+                    sessionId: sessionId, message: inputMessage
                 }),
             });
 
@@ -93,38 +92,34 @@ export default function CVUploadPage() {
             }
             const data: MessageResponse = await response.json();
 
-            const messageList:string[] = data.response.split("*   **").filter(section => section.trim() !== '');
+            const messageList: string[] = data.response.split("*   **").filter(section => section.trim() !== '');
 
-            console.log(messageList)
-
-            messageList.map((data,index)=>{
-                if (messageList.length>1){
-                    if (index > 0){
+            messageList.map((data, index) => {
+                if (messageList.length > 1) {
+                    if (index > 0) {
                         const responseMessage: Message = {
                             id: messages.length + 1, text: data, isUser: false,
                         }
-                        setMessages( prev=>[...prev, responseMessage]);
+                        setMessages(prev => [...prev, responseMessage]);
                     }
-                }else {
+                } else {
                     const responseMessage: Message = {
                         id: messages.length + 1, text: data, isUser: false,
                     }
-                    setMessages( prev=>[...prev, responseMessage]);
+                    setMessages(prev => [...prev, responseMessage]);
                 }
 
             })
 
             setPlaceholder("Type your message...")
 
-        }catch (e) {
+        } catch (e) {
             console.log(e)
             const responseMessage: Message = {
-                id: messages.length + 1,
-                text: 'Failed to get response. Please try again.',
-                isUser: false,
+                id: messages.length + 1, text: 'Failed to get response. Please try again.', isUser: false,
             }
 
-            setMessages( prev=>[...prev, responseMessage]);
+            setMessages(prev => [...prev, responseMessage]);
         }
     }
 
@@ -134,50 +129,96 @@ export default function CVUploadPage() {
         }
     }
 
-    const readResume = async (file:File) => {
+    const readResume = async (file: File) => {
         try {
 
             const formData = new FormData();
             formData.append("resume", file)
 
             const response = await fetch("/api/chat/initialize", {
-                method: "POST",
-                body: formData,
+                method: "POST", body: formData,
             });
 
-            if (!response.ok){
+            if (!response.ok) {
                 throw new Error('Failed to initialize chat');
             }
 
             const data: ChatResponse = await response.json();
-            console.log(data.sessionId)
             setSessionId(data.sessionId);
             const newMessage: Message = {
-                id: 0,
-                text: "Resume uploaded successfully! You can now ask questions about your CV.",
-                isUser: false,
+                id: 0, text: "Resume uploaded successfully! You can now ask questions about your CV.", isUser: false,
             }
 
 
-            setMessages([
-                ...messages,newMessage
-            ])
+            setMessages([...messages, newMessage])
 
 
-        }catch (error) {
+        } catch (error) {
 
             const newMessage: Message = {
-                id: 0,
-                text: "Failed to upload resume. Please try again.",
-                isUser: false,
+                id: 0, text: "Failed to upload resume. Please try again.", isUser: false,
             }
 
 
-            setMessages([
-                ...messages,newMessage
-            ])
+            setMessages([...messages, newMessage])
 
 
+        }
+    }
+
+    const handleSendMail = async () => {
+
+        const getEmailPrompt = `
+                Extract the applicant's information and return it ONLY in the following format:
+                Name = <applicant's name>
+                ,Email = <applicant's email>
+                Do not include any other text or explanation.
+               `;
+
+
+        if (sessionId === "") {
+            const responseMessage: Message = {
+                id: 0, text: 'First you should upload applicant resume.', isUser: false,
+            }
+            setMessages(prev => [...prev, responseMessage]);
+            return;
+
+        }
+
+        try {
+            const response = await fetch('/api/chat/message', {
+                method: 'POST', headers: {
+                    'Content-Type': 'application/json',
+                }, body: JSON.stringify({
+                    sessionId: sessionId, message: getEmailPrompt
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to get email for resume.');
+            }
+            const data: MessageResponse = await response.json();
+
+            console.log(data.response)
+
+            const parts = data.response.split(",");
+            const detailsList: string[] = parts.map(part => part.split('=')[1].trim());
+
+
+            const applicantInfo: EmailSenderProps["applicantInfo"] = {
+                name: detailsList[0], email: detailsList[1],
+            };
+
+            // Navigate to EmailSender
+           router.push(`/components/EmailSender?name=${applicantInfo.name}&email=${applicantInfo.email}`);
+
+
+        } catch (e) {
+            const responseMessage: Message = {
+                id: 0, text: 'Email send process is failed.', isUser: false,
+            }
+
+            setMessages(prev => [...prev, responseMessage]);
         }
     }
 
@@ -277,7 +318,7 @@ export default function CVUploadPage() {
                 >
                     {/* Messages */}
                     <Box sx={{marginBottom: 3}}>
-                        {messages.map((message,index) => (<Box
+                        {messages.map((message, index) => (<Box
                             key={index}
                             sx={{
                                 display: "flex",
@@ -329,6 +370,17 @@ export default function CVUploadPage() {
                             }}
                         >
                             <Send sx={{fontSize: 16}}/>
+                        </IconButton>
+
+                        <IconButton
+                            onClick={handleSendMail}
+                            sx={{
+                                backgroundColor: "#D1D5DB", color: "#374151", "&:hover": {
+                                    backgroundColor: "#9CA3AF",
+                                },
+                            }}
+                        >
+                            <Mail sx={{fontSize: 16}}/>
                         </IconButton>
                     </Box>
                 </Paper>
