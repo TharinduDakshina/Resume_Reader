@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
-import {SessionStore} from "../../lib/sessionStore";
-import {MessageRequest, MessageResponse} from "../../types/message";
+import {SessionStore} from "../../../../lib/sessionStore";
+import {MessageRequest, MessageResponse} from "../../../../types/message";
 
 export  async function POST(
     request: NextRequest
@@ -28,12 +28,17 @@ export  async function POST(
 
 
         const contextualMessage = `Based on my resume that you analyzed earlier, ${message}`;
-        const result = await session.chat.sendMessage(contextualMessage);
-
-
-        return NextResponse.json({
-            response: result.response.text()
-        }, { status: 200 });
+        if ("sendMessage" in session.chat) {
+            const result = await session.chat.sendMessage(contextualMessage);
+            return NextResponse.json({
+                response: result.response.text()
+            }, { status: 200 });
+        }else {
+            return NextResponse.json(
+                { error: 'Failed to send message, sendMessage is not in the session chat.' },
+                { status: 500 }
+            );
+        }
 
 
     }catch (error){
