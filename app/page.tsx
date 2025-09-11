@@ -4,9 +4,9 @@ import type React from "react"
 import {useState, useRef} from "react"
 import {Box, TextField, Paper, Typography, Container, IconButton, Button} from "@mui/material"
 import {Upload, Send, Mail} from '@mui/icons-material'
-import {ChatResponse, Message, MessageResponse} from "./types/pageTypes";
+import {ChatResponse, Message, MessageResponse} from "../types/pageTypes";
 import {useRouter} from "next/navigation";
-import {EmailSenderProps} from "./types/email";
+import {EmailSenderProps} from "../types/email";
 
 export default function CVUploadPage() {
     const [messages, setMessages] = useState<Message[]>([])

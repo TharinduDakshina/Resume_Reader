@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import {EmailRequest, EmailResponse} from "../../../types/email";
-import {emailService} from "../../../lib/emailService";
+import {EmailRequest, EmailResponse} from "../../../../types/email";
+import {emailService} from "../../../../lib/emailService";
 
 
 export async function POST(request: NextRequest): Promise<NextResponse<EmailResponse>> {

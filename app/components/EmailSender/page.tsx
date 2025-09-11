@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import {
     Box,
     Card,
@@ -27,13 +27,10 @@ import {
     Backspace,
     Man3
 } from '@mui/icons-material';
-import {EmailSenderProps} from "../../types/email";
+import {EmailSenderProps} from "../../../types/email";
 import {useRouter, useSearchParams} from "next/navigation";
-import {width} from "@mui/system";
 
-
-
-export default function Page() {
+function EmailSenderContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
@@ -280,4 +277,26 @@ export default function Page() {
             </Card>
         </Paper>
     );
-};
+}
+
+
+function EmailSenderLoading() {
+    return (
+        <Paper elevation={3} sx={{ maxWidth: 800, mx: 'auto', mt: '5%'}}>
+            <Card>
+                <CardContent sx={{ p: 4, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+                    <CircularProgress />
+                </CardContent>
+            </Card>
+        </Paper>
+    );
+}
+
+
+export default function Page() {
+    return (
+        <Suspense fallback={<EmailSenderLoading />}>
+            <EmailSenderContent />
+        </Suspense>
+    );
+}
