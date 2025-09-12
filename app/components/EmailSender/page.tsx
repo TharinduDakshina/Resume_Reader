@@ -29,6 +29,7 @@ import {
 } from '@mui/icons-material';
 import {EmailSenderProps} from "../../../types/email";
 import {useRouter, useSearchParams} from "next/navigation";
+import Image from "next/image";
 
 function EmailSenderContent() {
     const router = useRouter();
@@ -83,7 +84,10 @@ function EmailSenderContent() {
                 setResult({ success: true, message: 'Email sent successfully!' });
                 // Reset form after successful send
                 setEmailData({ ...emailData, customMessage: '' });
-                router.back()
+
+                setTimeout(() => {
+                    router.back();
+                }, 0.5 * 1000);
             } else {
                 setResult({ success: false, message: data.error || 'Failed to send email' });
             }
@@ -258,7 +262,7 @@ function EmailSenderContent() {
                             disabled={isLoading || !emailData.applicantEmail || !emailData.applicantName}
                             startIcon={
                                 isLoading ? (
-                                    <CircularProgress size={16} color="inherit" />
+                                    <Image src="/svg-spinners--blocks-shuffle-3.svg" alt="loader" width={20} height={20}/>
                                 ) : (
                                     <Send />
                                 )

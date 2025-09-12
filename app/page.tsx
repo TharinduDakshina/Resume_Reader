@@ -7,6 +7,7 @@ import {Upload, Send, Mail} from '@mui/icons-material'
 import {ChatResponse, Message, MessageResponse} from "../types/pageTypes";
 import {useRouter} from "next/navigation";
 import {EmailSenderProps} from "../types/email";
+import LoadingPage from "./components/commonLoading/commonLoading";
 
 export default function CVUploadPage() {
     const [messages, setMessages] = useState<Message[]>([])
@@ -18,6 +19,7 @@ export default function CVUploadPage() {
     const [sessionId, setSessionId] = useState<string>("");
     const [placeholder, setPlaceholder] = useState<string>("Type your message...");
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleDrag = (e: React.DragEvent) => {
         e.preventDefault()
@@ -71,7 +73,6 @@ export default function CVUploadPage() {
     const handleSendMessage = async () => {
 
         if (!inputMessage.trim()) return;
-
         const newMessage: Message = {
             id: messages.length + 1, text: inputMessage, isUser: true,
         }
@@ -120,6 +121,7 @@ export default function CVUploadPage() {
             }
 
             setMessages(prev => [...prev, responseMessage]);
+            setPlaceholder("Type your message...")
         }
     }
 
@@ -130,8 +132,8 @@ export default function CVUploadPage() {
     }
 
     const readResume = async (file: File) => {
+        setIsLoading(true);
         try {
-
             const formData = new FormData();
             formData.append("resume", file)
 
@@ -148,26 +150,18 @@ export default function CVUploadPage() {
             const newMessage: Message = {
                 id: 0, text: "Resume uploaded successfully! You can now ask questions about your CV.", isUser: false,
             }
-
-
             setMessages([...messages, newMessage])
-
-
+            setIsLoading(false);
         } catch (error) {
-
             const newMessage: Message = {
                 id: 0, text: "Failed to upload resume. Please try again.", isUser: false,
             }
-
-
             setMessages([...messages, newMessage])
-
-
+            setIsLoading(false);
         }
     }
 
     const handleSendMail = async () => {
-
         const getEmailPrompt = `
                 Extract the applicant's information and return it ONLY in the following format:
                 Name = <applicant's name>
@@ -186,6 +180,7 @@ export default function CVUploadPage() {
         }
 
         try {
+            setIsLoading(true);
             const response = await fetch('/api/chat/message', {
                 method: 'POST', headers: {
                     'Content-Type': 'application/json',
@@ -208,7 +203,7 @@ export default function CVUploadPage() {
             const applicantInfo: EmailSenderProps["applicantInfo"] = {
                 name: detailsList[0], email: detailsList[1],
             };
-
+            setIsLoading(false);
             // Navigate to EmailSender
            router.push(`/components/EmailSender?name=${applicantInfo.name}&email=${applicantInfo.email}`);
 
@@ -217,8 +212,8 @@ export default function CVUploadPage() {
             const responseMessage: Message = {
                 id: 0, text: 'Email send process is failed.', isUser: false,
             }
-
             setMessages(prev => [...prev, responseMessage]);
+            setIsLoading(false);
         }
     }
 
@@ -386,5 +381,25 @@ export default function CVUploadPage() {
                 </Paper>
             </Paper>
         </Container>
-    </Box>)
+            {isLoading && (
+                <Box
+                    sx={{
+                        position: "fixed",
+                        inset: 0,
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        width: "100%",
+                        height: "100vh",
+                        zIndex: 1300,
+                        backgroundColor: "rgba(213, 212, 212, 0.86)",
+                    }}
+                >
+                    <LoadingPage
+                        isLoading={isLoading}
+                    />
+                </Box>
+            )}
+    </Box>
+    );
 }
