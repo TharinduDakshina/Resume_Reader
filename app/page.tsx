@@ -217,11 +217,26 @@ export default function CVUploadPage() {
         }
     }
 
-    return (<Box
-        sx={{
-            minHeight: "100vh", backgroundColor: "#f3eeee", padding: 4,
-        }}
-    >
+    return (
+        <Box
+            sx={{
+                minHeight: "100vh", backgroundColor: "#f3eeee", padding: 4,
+            }}
+        >
+            <Box textAlign="center" mb={8}>
+                <Typography
+                    variant="h4"
+                    fontWeight="bold"
+                    color="text.primary"
+                    gutterBottom
+                >
+                    Resume Chat Assistant
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Upload your PDF resume and ask questions about your CV
+                </Typography>
+            </Box>
+
         <Container maxWidth="lg">
 
             {/* Main Content Area */}
